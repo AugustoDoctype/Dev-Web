@@ -1,0 +1,79 @@
+name: Docker CI
+
+on:
+  push:
+    branches: ["main"]
+
+  pull_request:
+    branches: ["main"]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker-validation:
+    name: Validar Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      JWT_SECRET: "ci-only-test-secret-do-not-use-in-production-2026-eciclo"
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Verificar Docker
+        run: |
+          docker --version
+          docker compose version
+
+      - name: Preparar ambiente de testes
+        run: |
+          printf 'JWT_SECRET=%s\n' "$JWT_SECRET" > backend/.env
+
+      - name: Validar configuração do Docker Compose
+        run: docker compose config --quiet
+
+      - name: Construir imagens de desenvolvimento
+        run: docker compose build
+
+      - name: Construir imagem de produção
+        run: docker build -t eciclo:ci .
+
+      - name: Iniciar container de produção
+        run: |
+          docker run -d \
+            --name eciclo-ci \
+            -p 127.0.0.1:3001:3001 \
+            -e PORT=3001 \
+            -e JWT_SECRET \
+            eciclo:ci
+
+      - name: Verificar disponibilidade da API
+        run: |
+          curl --fail --silent --show-error \
+            --retry 15 \
+            --retry-connrefused \
+            --retry-delay 2 \
+            --max-time 5 \
+            http://localhost:3001/api/
+
+      - name: Verificar disponibilidade do frontend
+        run: |
+          curl --fail --silent --show-error \
+            http://localhost:3001/ > /dev/null
+
+      - name: Exibir logs em caso de falha
+        if: failure()
+        run: docker logs eciclo-ci || true
+
+      - name: Remover container de testes
+        if: always()
+        run: docker rm -f eciclo-ci || true
