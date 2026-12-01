@@ -1,199 +1,221 @@
 # ♻️ E-Ciclo
 
-**Plataforma web para registro de doações e orientação sobre descarte responsável de resíduos eletrônicos.**
+**Tecnologia e sustentabilidade para o descarte responsável de resíduos eletrônicos.**
 
-O E-Ciclo reúne informações sobre descarte de eletrônicos, permite cadastrar doadores e equipamentos e oferece uma interface administrativa para acompanhar os registros. O projeto está em desenvolvimento e utiliza um **monorepo** com frontend e backend separados.
+O E-Ciclo é uma plataforma web desenvolvida com o objetivo de facilitar a doação e o descarte adequado de equipamentos eletrônicos, incentivando a sustentabilidade e a economia circular.
 
-> **Estado do projeto:** ambiente de desenvolvimento validado com Docker Compose em duas máquinas Linux. Algumas telas e integrações ainda estão em desenvolvimento; os pontos de coleta exibidos no mapa incluem dados demonstrativos e não devem ser tratados como locais reais verificados.
+O sistema conecta doadores e pontos de coleta, permitindo o registro, o acompanhamento e o gerenciamento de doações por meio de uma interface web.
 
-## Funcionalidades
+## 🌐 Acesse o projeto
 
-- Interface pública com informações sobre descarte responsável de eletrônicos.
-- Cadastro de doadores e registro de equipamentos, com envio opcional de foto pela API.
-- Listagem e atualização de equipamentos e painel de indicadores com autenticação administrativa.
-- Mapa interativo de pontos de coleta, atualmente com dados demonstrativos e armazenamento local de pontos personalizados.
-- Telas para acompanhamento de doações, ainda dependentes de integração com endpoints não presentes no backend atual.
-- Documentação interativa de parte da API usando Swagger UI.
+https://eciclo.up.railway.app
 
-## Tecnologias
+## 📋 Funcionalidades
 
-| Camada | Tecnologias |
-| --- | --- |
-| Frontend | React, Vite, React Router, Tailwind CSS, React Leaflet / Leaflet |
-| Backend | Node.js 22, Express, Prisma ORM, Zod, Multer, JWT |
-| Banco de dados | SQLite |
-| Infraestrutura de desenvolvimento | Docker, Docker Compose |
-| Integração contínua | GitHub Actions (workflows de frontend e backend) |
+### Área do doador
 
-## Estrutura do repositório
+- Cadastro e autenticação de usuários.
+- Registro de doações de equipamentos eletrônicos.
+- Envio opcional de imagens dos equipamentos.
+- Consulta de pontos de coleta em um mapa interativo.
+- Escolha entre entrega em ponto de coleta e solicitação de coleta domiciliar.
+- Acompanhamento de doações por código exclusivo.
+- Histórico de doações.
+- Gerenciamento de perfil e endereços cadastrados.
+
+### Painel administrativo
+
+- Autenticação administrativa.
+- Dashboard com indicadores de doações.
+- Gerenciamento de equipamentos cadastrados.
+- Consulta e atualização do status das doações.
+- Registro da destinação final dos equipamentos.
+- Cadastro, edição e gerenciamento de pontos de coleta.
+- Seleção geográfica da localização dos pontos de coleta.
+
+## 🛠️ Tecnologias utilizadas
+
+### Frontend
+
+- React
+- Vite
+- JavaScript
+- Tailwind CSS
+- React Router
+- Leaflet e React Leaflet
+
+### Backend
+
+- Node.js
+- Express.js
+- Prisma ORM
+- SQLite
+- JWT
+- bcryptjs
+- Zod
+- Multer
+- Swagger
+
+### Infraestrutura e qualidade
+
+- Docker
+- Docker Compose
+- GitHub Actions
+- Railway
+- ESLint
+- Vitest
+- Supertest
+
+## 📁 Estrutura do projeto
+
+O projeto utiliza uma arquitetura monorepo, mantendo o frontend e o backend no mesmo repositório.
 
 ```text
 Dev-Web/
 ├── frontend/
+│   ├── public/
 │   ├── src/
 │   │   ├── components/
+│   │   ├── hooks/
 │   │   ├── pages/
 │   │   ├── routes/
-│   │   └── services/
-│   ├── Dockerfile
-│   ├── .dockerignore
-│   └── package.json
+│   │   ├── services/
+│   │   └── styles/
+│   └── Dockerfile
 ├── backend/
-│   ├── src/
-│   │   ├── lib/
-│   │   ├── middlewares/
-│   │   ├── routes/
-│   │   └── schemas/
 │   ├── prisma/
 │   │   ├── migrations/
 │   │   └── schema.prisma
+│   ├── src/
+│   │   ├── config/
+│   │   ├── lib/
+│   │   ├── middlewares/
+│   │   ├── routes/
+│   │   ├── schemas/
+│   │   ├── scripts/
+│   │   └── tests/
 │   ├── uploads/
-│   ├── Dockerfile
-│   ├── .dockerignore
-│   └── package.json
+│   └── Dockerfile
 ├── .github/workflows/
+├── Dockerfile
 ├── docker-compose.yml
 └── README.md
 ```
 
-## Executando com Docker (recomendado)
+## 🚀 Executando localmente
 
 ### Pré-requisitos
 
-- **Git**;
-- **Docker Engine** (ou Docker Desktop com o engine ativo);
-- **Docker Compose V2**, disponível pelo comando `docker compose`.
+- Git
+- Docker
+- Docker Compose V2
 
-> Não é necessário instalar Node.js, npm ou Prisma diretamente no computador para executar o ambiente via Docker. A instalação e o funcionamento do engine de containers continuam sendo pré-requisitos.
-
-### 1. Clonar o repositório
-
-Para testar a configuração em desenvolvimento desta branch:
+### 1. Clone o repositório
 
 ```bash
-git clone -b feature/docker-setup https://github.com/AugustoDoctype/Dev-Web.git
+git clone https://github.com/AugustoDoctype/Dev-Web.git
 cd Dev-Web
 ```
 
-> Após a integração da branch à `main`, substitua o comando acima pelo clone padrão do repositório.
+### 2. Configure as variáveis de ambiente
 
-### 2. Construir e iniciar os serviços
+Crie o arquivo `backend/.env` utilizando o arquivo `backend/.env.example` como referência.
 
-Na raiz do projeto:
+Configure uma chave JWT própria antes de iniciar a aplicação.
+
+### 3. Inicie os containers
 
 ```bash
 docker compose up --build
 ```
 
-Na primeira execução, o Docker instala as dependências, constrói as imagens e inicia os serviços. O backend executa `prisma migrate deploy` antes de iniciar a API, aplicando migrations pendentes ao SQLite.
+As dependências serão instaladas e as migrations do banco de dados serão aplicadas durante a inicialização do backend.
 
-### 3. Acessar os serviços
+### 4. Acesse os serviços
 
-| Serviço | Endereço local |
-| --- | --- |
+| Serviço | Endereço |
+|---|---|
 | Frontend | http://localhost:5173 |
-| Backend / verificação básica do banco | http://localhost:3001 |
-| Documentação Swagger da API | http://localhost:3001/api-docs |
+| Backend | http://localhost:3001 |
+| Documentação da API | http://localhost:3001/api-docs |
 
-Essas portas são as definidas no `docker-compose.yml` e precisam estar disponíveis no computador. Os endereços `localhost` pressupõem acesso pelo mesmo computador que executa os containers.
-
-### 4. Verificar a execução
-
-Em outro terminal, na raiz do projeto:
+Para encerrar os containers:
 
 ```bash
-docker compose ps
-curl http://localhost:3001
-curl -I http://localhost:5173
-docker compose exec backend npx prisma migrate status
+docker compose down
 ```
 
-Espera-se encontrar os serviços em execução, resposta da API, resposta HTTP do frontend e migrations atualizadas.
+## 🗄️ Banco de dados
 
-## Comandos úteis
+O sistema utiliza SQLite com Prisma ORM para armazenamento e gerenciamento dos dados.
 
-Todos devem ser executados na raiz do repositório.
+As principais entidades são:
 
-| Comando | Finalidade |
-| --- | --- |
-| `docker compose up --build` | Construir e iniciar os serviços |
-| `docker compose up -d --build` | Iniciar em segundo plano |
-| `docker compose ps` | Consultar o estado dos serviços |
-| `docker compose logs -f backend` | Acompanhar logs do backend |
-| `docker compose logs -f frontend` | Acompanhar logs do frontend |
-| `docker compose down` | Parar e remover containers e rede do projeto |
-| `docker compose exec backend npx prisma migrate status` | Verificar o histórico de migrations |
+- Administradores.
+- Doadores.
+- Contas de doadores.
+- Endereços.
+- Equipamentos.
+- Pontos de coleta.
 
-**Cuidado:** não utilize comandos de remoção de volumes ou exclusão do banco de dados sem entender suas consequências. Eles podem causar perda de dados.
+As alterações na estrutura do banco são controladas por migrations versionadas.
 
-## Banco de dados e arquivos enviados
+## 🔒 Segurança
 
-O backend utiliza **Prisma com SQLite**. A variável `DATABASE_URL` é definida no Compose como `file:./dev.db`, com o arquivo do banco localizado no diretório `backend/prisma/` na configuração atual.
+O sistema possui mecanismos de segurança como:
 
-O Compose utiliza bind mounts (`./backend:/app` e `./frontend:/app`), adequados ao fluxo de desenvolvimento. Assim, as alterações do código local ficam disponíveis nos containers e o banco SQLite e os arquivos em `backend/uploads/` permanecem no computador após `docker compose down`.
+- Autenticação baseada em JWT.
+- Hash de senhas com bcrypt.
+- Proteção de rotas administrativas.
+- Validação de dados com Zod.
+- Limitação de requisições em operações específicas.
+- Separação entre informações públicas e privadas.
 
-- As migrations versionadas ficam em `backend/prisma/migrations/`.
-- O backend aplica migrations existentes automaticamente na inicialização (`prisma migrate deploy`).
-- Arquivos de banco (`*.db`) e novos uploads devem permanecer fora do controle de versão.
-- Migrations novas devem ser adicionadas ao Git para que outros ambientes recebam a mesma estrutura.
+## ⚙️ Integração contínua
 
-> **Atenção ao atualizar bancos existentes:** a migration `add_email_doador` adiciona uma coluna obrigatória sem valor padrão. Ela foi validada em um banco limpo, mas pode exigir uma estratégia de migração de dados antes de ser aplicada a um banco que já contenha doadores. Não redefina um banco com dados importantes sem backup.
+O projeto utiliza GitHub Actions para automatizar verificações de qualidade e reduzir problemas de integração entre diferentes ambientes de desenvolvimento.
 
-## API
+### Frontend
 
-A API Express disponibiliza, entre outras, as rotas abaixo:
+- Instalação de dependências.
+- Verificação de código com ESLint.
+- Validação do build da aplicação.
 
-| Método | Rota | Descrição |
-| --- | --- | --- |
-| `GET` | `/` | Verifica a API e consulta equipamentos no SQLite |
-| `POST` | `/doadores` | Cadastra ou retorna um doador existente pelo e-mail |
-| `GET` | `/doadores` | Lista doadores (requer autenticação administrativa) |
-| `POST` | `/equipamentos` | Cadastra equipamento; aceita foto via `multipart/form-data` |
-| `GET` | `/equipamentos` | Lista equipamentos (requer autenticação administrativa) |
-| `PUT` | `/equipamentos/:id` | Atualiza um equipamento (requer autenticação administrativa) |
-| `DELETE` | `/equipamentos/:id` | Exclui um equipamento (requer autenticação administrativa) |
-| `POST` | `/admins` | Cadastra administrador |
-| `POST` | `/login` | Autentica administrador e retorna token |
-| `GET` | `/dashboard` | Retorna indicadores (requer autenticação administrativa) |
+### Backend
 
-A documentação Swagger está disponível em `/api-docs`. Consulte o código das rotas para detalhes de campos, autenticação e respostas; parte da documentação da API ainda pode precisar de atualização.
+- Validação do schema Prisma.
+- Geração do Prisma Client.
+- Aplicação e verificação das migrations.
+- Execução de testes automatizados com Vitest e Supertest.
 
-## Situação do desenvolvimento
+## ☁️ Deploy
 
-O projeto **não deve ser considerado pronto para produção** com a configuração atual. Entre os pontos que ainda precisam de revisão estão:
+A aplicação é hospedada no Railway utilizando Docker.
 
-- Integração de telas do frontend com endpoints ainda não implementados ou não alinhados ao backend.
-- Segurança e gestão de segredos da autenticação administrativa.
-- Estratégia de migrations para bancos com dados existentes.
-- Configuração de produção, persistência e backup fora dos bind mounts de desenvolvimento.
-- Ampliação dos testes automatizados e dos checks de integração contínua.
+O ambiente de produção integra o frontend compilado e a API Express em um único serviço, com suporte à persistência do banco de dados e das imagens enviadas.
 
-## Integração contínua
+## 🤝 Contribuição
 
-O repositório contém workflows em `.github/workflows/` para verificações separadas de frontend e backend, acionados em pushes e pull requests direcionados às branches `main` ou `master`.
+O desenvolvimento é realizado de forma colaborativa, utilizando Git e GitHub para controle de versão.
 
-O workflow do frontend executa o build do Vite. O workflow do backend instala dependências, gera o Prisma Client e executa `npm test`; atualmente, o script de teste do backend é um placeholder, não uma suíte de testes funcionais.
+O projeto segue o padrão de commits semânticos:
 
-## Contribuindo
+- `feat`: novas funcionalidades.
+- `fix`: correções de erros.
+- `docs`: documentação.
+- `refactor`: refatoração de código.
+- `style`: ajustes visuais.
+- `test`: testes.
+- `chore`: manutenção e configurações.
 
-1. Atualize sua branch a partir da base de trabalho acordada pela equipe.
-2. Crie uma branch com nome descritivo, como `feat/nova-funcionalidade`, `fix/correcao` ou `docs/documentacao`.
-3. Faça mudanças pequenas e verificáveis; execute as verificações relevantes antes de enviar.
-4. Registre as alterações com commits semânticos.
-5. Envie a branch ao GitHub e abra um Pull Request para revisão antes de integrar à `main`.
+## 📌 Status do projeto
 
-### Padrão de commits
+🟢 Aplicação disponível online e em evolução contínua.
 
-| Tipo | Quando usar | Exemplo |
-| --- | --- | --- |
-| `feat` | Nova funcionalidade | `feat(frontend): adiciona pagina de consulta` |
-| `fix` | Correção de comportamento | `fix(backend): corrige validacao de doador` |
-| `docs` | Documentação | `docs: atualiza README do projeto` |
-| `chore` | Configurações e manutenção | `chore: adiciona dockerignore` |
-| `refactor` | Reorganização sem alterar comportamento | `refactor(backend): organiza rotas` |
-| `style` | Ajustes de apresentação/formatação | `style(frontend): ajusta espacamentos` |
-| `test` | Testes | `test(backend): adiciona testes de cadastro` |
+## 🎓 Contexto acadêmico
+
+Projeto acadêmico desenvolvido por estudantes de Ciência da Computação, aplicando conhecimentos de desenvolvimento web, banco de dados, engenharia de software e sustentabilidade.
 
 ---
 
-**E-Ciclo** — tecnologia e responsabilidade ambiental para um descarte mais consciente.
+**E-Ciclo — Tecnologia que renova a natureza.**
