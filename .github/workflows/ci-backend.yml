@@ -2,22 +2,33 @@ name: Backend CI
 
 on:
   push:
-    branches: ["main", "master"]
+    branches: ["main"]
+
   pull_request:
-    branches: ["main", "master"]
+    branches: ["main"]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-test:
     name: Validar Backend
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     defaults:
       run:
         working-directory: ./backend
 
     env:
+      NODE_ENV: test
       DATABASE_URL: "file:./ci.db"
-      # Exclusivamente para testes. Nunca usar em produção.
       JWT_SECRET: "ci-only-test-secret-do-not-use-in-production-2026-eciclo"
 
     steps:
@@ -28,11 +39,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: "npm"
-          cache-dependency-path: "backend/package-lock.json"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
 
       - name: Instalar dependências
         run: npm ci
+
+      - name: Executar ESLint
+        run: npm run lint
 
       - name: Validar schema Prisma
         run: npx prisma validate
@@ -46,5 +60,13 @@ jobs:
       - name: Verificar migrations
         run: npx prisma migrate status
 
-      - name: Executar testes automatizados
-        run: npm test
+      - name: Executar testes com cobertura
+        run: npm run test:coverage
+
+      - name: Disponibilizar relatório de cobertura
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: backend/coverage/
+          retention-days: 14
+          if-no-files-found: error

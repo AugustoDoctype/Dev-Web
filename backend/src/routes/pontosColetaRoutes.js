@@ -24,8 +24,8 @@ function validar(body) {
   const materiais = Array.isArray(body?.materiais)
     ? [...new Set(body.materiais.filter((m) => typeof m === 'string').map((m) => m.trim()).filter(Boolean))]
     : []
-  const latitude = body?.latitude === '' || body?.latitude == null ? NaN : Number(body.latitude)
-  const longitude = body?.longitude === '' || body?.longitude == null ? NaN : Number(body.longitude)
+  const latitude = body?.latitude === '' || body?.latitude === null || body?.latitude === undefined ? NaN : Number(body.latitude)
+  const longitude = body?.longitude === '' || body?.longitude === null || body?.longitude === undefined ? NaN : Number(body.longitude)
   const status = body?.status === 'Inativo' ? 'Inativo' : 'Ativo'
 
   if (!nome || !endereco || nome.length > 160 || endereco.length > 300) {

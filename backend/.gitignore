@@ -11,3 +11,6 @@ prisma/test.db
 prisma/test.db-journal
 prisma/test.db-shm
 prisma/test.db-wal
+
+# Relatorios de cobertura
+coverage/

@@ -1,43 +1,47 @@
-
 name: Frontend CI
 
 on:
   push:
-    branches: ["main", "master"]
+    branches: ["main"]
 
   pull_request:
-    branches: ["main", "master"]
+    branches: ["main"]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-test:
     name: Validar Frontend
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     defaults:
       run:
         working-directory: ./frontend
 
     steps:
-      # Baixa os arquivos do repositório
       - name: Checkout do repositório
         uses: actions/checkout@v4
 
-      # Configura o Node.js e o cache do npm
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: "npm"
-          cache-dependency-path: "frontend/package-lock.json"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
 
-      # Instala as dependências conforme o lockfile
       - name: Instalar dependências
         run: npm ci
 
-      # Verifica problemas no código
       - name: Executar ESLint
         run: npm run lint
 
-      # Verifica se o frontend compila
       - name: Build do frontend
         run: npm run build
