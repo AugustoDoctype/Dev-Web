@@ -2,22 +2,33 @@ name: Backend CI
 
 on:
   push:
-    branches: ["main", "master"]
+    branches: ["main"]
+
   pull_request:
-    branches: ["main", "master"]
+    branches: ["main"]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-test:
     name: Validar Backend
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     defaults:
       run:
         working-directory: ./backend
 
     env:
+      NODE_ENV: test
       DATABASE_URL: "file:./ci.db"
-      # Exclusivamente para testes. Nunca usar em produção.
       JWT_SECRET: "ci-only-test-secret-do-not-use-in-production-2026-eciclo"
 
     steps:
@@ -28,8 +39,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: "npm"
-          cache-dependency-path: "backend/package-lock.json"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
 
       - name: Instalar dependências
         run: npm ci
