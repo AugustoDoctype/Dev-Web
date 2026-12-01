@@ -60,11 +60,11 @@ jobs:
         run: |
           curl --fail --silent --show-error \
             --retry 15 \
-            --retry-connrefused \
+            --retry-all-errors \
             --retry-delay 2 \
             --max-time 5 \
-            http://localhost:3001/api/
-
+            http://127.0.0.1:3001/api/
+            
       - name: Verificar disponibilidade do frontend
         run: |
           curl --fail --silent --show-error \
