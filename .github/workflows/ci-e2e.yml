@@ -1,0 +1,84 @@
+name: E2E CI
+
+on:
+  push:
+    branches: ["main"]
+
+  pull_request:
+    branches: ["main"]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e-tests:
+    name: Validar E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependências
+        working-directory: frontend
+        run: npm ci
+
+      - name: Instalar Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Construir imagem Docker
+        run: docker build -t eciclo:e2e .
+
+      - name: Iniciar ambiente de testes
+        run: |
+          docker run -d \
+            --name eciclo-e2e \
+            -p 127.0.0.1:3002:3001 \
+            -e PORT=3001 \
+            -e JWT_SECRET="$(openssl rand -hex 32)" \
+            eciclo:e2e
+
+      - name: Aguardar inicialização da API
+        run: |
+          curl --fail --silent --show-error \
+            --retry 15 \
+            --retry-all-errors \
+            --retry-delay 2 \
+            --max-time 5 \
+            http://127.0.0.1:3002/api/
+
+      - name: Executar testes E2E
+        working-directory: frontend
+        run: npm run test:e2e
+
+      - name: Disponibilizar relatório Playwright
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: frontend/playwright-report/
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Exibir logs em caso de falha
+        if: failure()
+        run: docker logs eciclo-e2e || true
+
+      - name: Remover container de testes
+        if: always()
+        run: docker rm -f eciclo-e2e || true
